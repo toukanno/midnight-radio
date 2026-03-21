@@ -1,1 +1,170 @@
-<\!DOCTYPE html><html lang="ja"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>深夜ラジオ風アンビエント音楽プレイヤーUI</title><style>*{margin:0;padding:0;box-sizing:border-box}body{font-family:'Noto Sans JP',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:2rem}h1{font-size:2.5rem;margin-bottom:.5rem}.sub{color:#94a3b8;margin-bottom:2rem}.badge{display:inline-block;padding:.4rem 1rem;background:rgba(56,189,248,.1);border:1px solid rgba(56,189,248,.3);border-radius:999px;color:#38bdf8;font-size:.85rem;margin-bottom:1.5rem}.desc{max-width:400px;color:#94a3b8;line-height:1.8}.wip{margin-top:2rem;padding:1rem 2rem;background:rgba(255,255,255,.05);border-radius:8px;font-size:.85rem;color:#64748b}</style></head><body><div style="font-size:4rem;margin-bottom:1rem">🚧</div><h1>📻 深夜ラジオ 深夜ラジオ風アンビエント音楽プレイヤーUI</h1><p class="sub">midnight-radio</p><div class="badge">開発中</div><p class="desc">このアプリは現在開発中です。もうすぐ遊べるようになります！</p><div class="wip">🛠 Under Construction — Coming Soon</div></body></html>
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>深夜ラジオ</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Hiragino Kaku Gothic ProN',sans-serif;background:#0a0a0f;color:#c0c0c0;min-height:100vh;overflow-x:hidden}
+#app{max-width:500px;margin:0 auto;padding:1rem}
+.header{text-align:center;padding:1.5rem 0}
+.header h1{font-size:1.5rem;color:#e8b4b8;letter-spacing:.3em;text-shadow:0 0 30px rgba(232,180,184,.2)}
+.header .freq{font-size:2.5rem;font-weight:200;color:#ff6b8a;text-shadow:0 0 40px rgba(255,107,138,.3);margin:.5rem 0}
+.header .time{font-size:.8rem;color:#666}
+.visualizer{height:60px;display:flex;align-items:flex-end;justify-content:center;gap:2px;margin:1rem 0}
+.vbar{width:4px;background:linear-gradient(0deg,#ff6b8a,#a855f7);border-radius:2px;transition:height .1s}
+.on-air{display:inline-block;padding:.3rem .8rem;background:rgba(255,0,0,.2);border:1px solid #f44;color:#f66;font-size:.7rem;letter-spacing:.2em;border-radius:4px;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.5}}
+.genre-selector{display:flex;gap:.4rem;flex-wrap:wrap;margin:1rem 0;justify-content:center}
+.genre-btn{padding:.4rem .8rem;border:1px solid rgba(255,107,138,.2);background:rgba(255,107,138,.05);color:#a0a0a0;border-radius:20px;cursor:pointer;font-size:.75rem;font-family:inherit;transition:all .3s}
+.genre-btn:hover,.genre-btn.active{background:rgba(255,107,138,.15);border-color:#ff6b8a;color:#ff6b8a}
+.section{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.06);border-radius:12px;padding:.8rem;margin:.6rem 0}
+.section h2{font-size:.8rem;color:#a855f7;margin-bottom:.5rem;letter-spacing:.1em}
+.msg-list{max-height:150px;overflow-y:auto;font-size:.75rem;line-height:1.8}
+.msg{padding:.3rem .5rem;border-left:2px solid #333;margin-bottom:.3rem;transition:all .3s}
+.msg.new{border-color:#ff6b8a;background:rgba(255,107,138,.03)}
+.msg .name{color:#ff6b8a;font-weight:bold}
+.msg .txt{color:#888}
+.msg-input{display:flex;gap:.3rem;margin-top:.5rem}
+.msg-input input{flex:1;padding:.4rem .6rem;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:6px;color:#c0c0c0;font-family:inherit;font-size:.75rem}
+.msg-input button{padding:.4rem .8rem;background:rgba(255,107,138,.2);border:1px solid rgba(255,107,138,.3);color:#ff6b8a;border-radius:6px;cursor:pointer;font-family:inherit;font-size:.75rem}
+.stats-row{display:flex;justify-content:space-around;font-size:.75rem;padding:.5rem 0}
+.stats-row .val{font-size:1.1rem;color:#ff6b8a;display:block;text-align:center}
+.stats-row .lbl{color:#555;font-size:.65rem}
+.playlist{font-size:.7rem;color:#555;line-height:1.8}
+.playlist .now{color:#e8b4b8}
+.controls{display:flex;gap:.5rem;justify-content:center;margin:.8rem 0}
+.ctrl{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,107,138,.3);background:rgba(255,107,138,.08);color:#ff6b8a;cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center;transition:all .3s}
+.ctrl:hover{background:rgba(255,107,138,.2);transform:scale(1.1)}
+.volume-bar{display:flex;align-items:center;gap:.5rem;justify-content:center;margin:.5rem 0}
+.volume-bar input{width:120px;accent-color:#ff6b8a}
+.stars{position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:-1}
+.star{position:absolute;width:2px;height:2px;background:#fff;border-radius:50%;animation:twinkle 3s infinite}
+@keyframes twinkle{0%,100%{opacity:.2}50%{opacity:.8}}
+</style>
+</head>
+<body>
+<div class="stars" id="stars"></div>
+<div id="app">
+<div class="header">
+  <span class="on-air">ON AIR</span>
+  <h1>深夜ラジオ</h1>
+  <div class="freq" id="freq">76.5 MHz</div>
+  <div class="time" id="time">--:--</div>
+</div>
+<div class="visualizer" id="viz"></div>
+<div class="controls">
+  <button class="ctrl" onclick="prevGenre()">⏮</button>
+  <button class="ctrl" onclick="togglePlay()" id="playBtn">▶</button>
+  <button class="ctrl" onclick="nextGenre()">⏭</button>
+</div>
+<div class="volume-bar">
+  <span style="font-size:.7rem;color:#555">🔈</span>
+  <input type="range" min="0" max="100" value="40" id="vol" oninput="setVolume(this.value)">
+  <span style="font-size:.7rem;color:#555">🔊</span>
+</div>
+<div class="genre-selector" id="genres"></div>
+<div class="section">
+  <h2>NOW PLAYING</h2>
+  <div class="playlist" id="playlist"></div>
+</div>
+<div class="section">
+  <h2>リスナーからのメッセージ</h2>
+  <div class="msg-list" id="msgs"></div>
+  <div class="msg-input">
+    <input id="msgInput" placeholder="メッセージを送る..." onkeydown="if(event.key==='Enter')sendMsg()">
+    <button onclick="sendMsg()">送信</button>
+  </div>
+</div>
+<div class="stats-row">
+  <div><span class="val" id="listeners">0</span><span class="lbl">リスナー</span></div>
+  <div><span class="val" id="likes">0</span><span class="lbl">いいね</span></div>
+  <div><span class="val" id="msgCount">0</span><span class="lbl">メッセージ</span></div>
+</div>
+</div>
+<script>
+const genres=[
+  {name:'ジャズ',freq:'76.5',baseFreq:220,type:'sine',tracks:['夜のカフェ','ブルーノート','スモーキー・ジャム','月光ソナタJazz']},
+  {name:'アンビエント',freq:'81.3',baseFreq:150,type:'sine',tracks:['星空のドリフト','深海エコー','雲の上で','静寂の庭']},
+  {name:'シティポップ',freq:'89.7',baseFreq:330,type:'triangle',tracks:['真夜中のドライブ','ネオン・サイン','プラスティック・ラブ','海辺の夕暮れ']},
+  {name:'Lo-Fi',freq:'92.1',baseFreq:260,type:'sine',tracks:['雨の窓辺','古いカセット','勉強タイム','夜明け前']},
+  {name:'クラシック',freq:'95.4',baseFreq:440,type:'sine',tracks:['月光','ノクターン','アリア','白鳥の湖']},
+];
+let currentGenre=0,playing=false,audioCtx=null,nodes=[],listeners=23,likes=0,msgCount=0;
+let messages=[];
+const names=['夜更かしさん','月見うさぎ','星空リスナー','不眠症','深夜の散歩者','ラジオっ子','眠れない夜に'];
+const autoMsgs=['今夜もいい音楽ですね','この曲大好きです','眠れない夜にぴったり','リクエスト聞いてくれてありがとう','毎晩聴いてます','癒されます...','仕事帰りに聴いてます'];
+
+function initStars(){const el=document.getElementById('stars');for(let i=0;i<60;i++){const s=document.createElement('div');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*3+'s';s.style.opacity=Math.random()*.5;el.appendChild(s)}}
+initStars();
+
+function renderGenres(){
+  const el=document.getElementById('genres');el.innerHTML='';
+  genres.forEach((g,i)=>el.innerHTML+=`<button class="genre-btn ${i===currentGenre?'active':''}" onclick="selectGenre(${i})">${g.name}</button>`);
+}
+function selectGenre(i){currentGenre=i;document.getElementById('freq').textContent=genres[i].freq+' MHz';renderGenres();renderPlaylist();if(playing){stopAudio();startAudio()}}
+function prevGenre(){selectGenre((currentGenre-1+genres.length)%genres.length)}
+function nextGenre(){selectGenre((currentGenre+1)%genres.length)}
+function renderPlaylist(){
+  const g=genres[currentGenre];
+  document.getElementById('playlist').innerHTML=g.tracks.map((t,i)=>`<div class="${i===0?'now':''}">♪ ${t}${i===0?' ◀ 再生中':''}</div>`).join('');
+}
+function getAudioCtx(){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();return audioCtx}
+function startAudio(){
+  const ctx=getAudioCtx();ctx.resume();const g=genres[currentGenre];
+  // Create a pleasant generative sound
+  const osc=ctx.createOscillator();osc.type=g.type;osc.frequency.value=g.baseFreq;
+  const osc2=ctx.createOscillator();osc2.type='sine';osc2.frequency.value=g.baseFreq*1.5;
+  const gain=ctx.createGain();gain.gain.value=.06;
+  const gain2=ctx.createGain();gain2.gain.value=.03;
+  const lfo=ctx.createOscillator();lfo.frequency.value=.3;const lfoG=ctx.createGain();lfoG.gain.value=20;
+  lfo.connect(lfoG);lfoG.connect(osc.frequency);
+  osc.connect(gain);osc2.connect(gain2);gain.connect(ctx.destination);gain2.connect(ctx.destination);
+  osc.start();osc2.start();lfo.start();
+  nodes=[osc,osc2,lfo,gain,gain2,lfoG];
+}
+function stopAudio(){nodes.forEach(n=>{try{n.stop?n.stop():n.disconnect()}catch(e){}});nodes=[]}
+function togglePlay(){
+  playing=!playing;document.getElementById('playBtn').textContent=playing?'⏸':'▶';
+  if(playing)startAudio();else stopAudio();
+}
+function setVolume(v){if(nodes.length>3){nodes[3].gain.value=v/100*.12;nodes[4].gain.value=v/100*.06}}
+function sendMsg(){
+  const inp=document.getElementById('msgInput');const txt=inp.value.trim();if(!txt)return;
+  addMessage('あなた',txt);inp.value='';msgCount++;
+  setTimeout(()=>{addMessage(names[Math.floor(Math.random()*names.length)],autoMsgs[Math.floor(Math.random()*autoMsgs.length)]);msgCount++},2000+Math.random()*3000);
+}
+function addMessage(name,txt){
+  messages.unshift({name,txt,new:true});if(messages.length>30)messages.pop();
+  setTimeout(()=>{messages.forEach(m=>m.new=false);renderMsgs()},3000);renderMsgs();
+}
+function renderMsgs(){
+  document.getElementById('msgs').innerHTML=messages.map(m=>`<div class="msg ${m.new?'new':''}"><span class="name">${m.name}</span> <span class="txt">${m.txt}</span></div>`).join('');
+  document.getElementById('msgCount').textContent=msgCount;
+}
+// Visualizer
+const bars=[];
+function initViz(){const el=document.getElementById('viz');for(let i=0;i<32;i++){const b=document.createElement('div');b.className='vbar';b.style.height='4px';el.appendChild(b);bars.push(b)}}
+initViz();
+function updateViz(){
+  bars.forEach((b,i)=>{const h=playing?4+Math.random()*50:4;b.style.height=h+'px'});
+  requestAnimationFrame(updateViz);
+}
+updateViz();
+// Auto events
+setInterval(()=>{
+  const now=new Date();document.getElementById('time').textContent=now.getHours().toString().padStart(2,'0')+':'+now.getMinutes().toString().padStart(2,'0');
+  if(playing){listeners+=Math.floor(Math.random()*3)-1;listeners=Math.max(5,listeners);likes+=Math.random()>.7?1:0}
+  document.getElementById('listeners').textContent=listeners;document.getElementById('likes').textContent=likes;
+},2000);
+setInterval(()=>{
+  if(playing&&Math.random()>.6){
+    addMessage(names[Math.floor(Math.random()*names.length)],autoMsgs[Math.floor(Math.random()*autoMsgs.length)]);msgCount++;
+  }
+},8000);
+renderGenres();renderPlaylist();
+addMessage('DJ','深夜ラジオへようこそ。今夜も素敵な音楽をお届けします。');
+</script>
+</body>
+</html>
