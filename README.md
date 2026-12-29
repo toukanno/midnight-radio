@@ -19,3 +19,11 @@ open index.html
 
 - ブラウザだけで完結する深夜ラジオアプリ
 - データはlocalStorageに保存（該当する場合）
+
+## デモ
+
+https://toukanno.github.io/midnight-radio/
+
+## ライセンス
+
+[MIT License](LICENSE)
